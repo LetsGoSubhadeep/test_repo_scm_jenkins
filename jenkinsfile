@@ -1,0 +1,43 @@
+pipeline {
+    agent {
+        label 'slave'
+    }
+    options {
+        ansiColor('xterm')
+    }
+    parameters {
+        string(name: 'hostname', defaultValue: '', description: 'Enter the IP')
+    }
+    stages {
+        stage('Git SCM checkout') {
+            steps {
+                    checkout scm
+                  }
+            }
+
+        stage('Update the Given Hostname/IP in the ansible hosts file') {
+            steps {
+                script {
+                    if(params.hostname) {
+                        writeFile file: 'ansible/hosts', 
+                                 text: "${params.hostname}"
+                    } else {
+                        echo "No HOSTNAME parameter provided."
+                    }
+                }
+            }
+        }
+    
+        stage('Debug Permissions') {
+            steps {
+                sh """
+                    echo "Current user: \$(whoami)"
+                    echo "Hosts file permissions:"
+                    ls -l ansible/hosts
+                """
+            }
+        }
+        
+    }
+    
+}
